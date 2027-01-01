@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digit rotation lab</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#edf2f3;color:#172b31;margin:0}main{max-width:760px;margin:auto;padding:32px 18px}h1{font-size:clamp(28px,6vw,42px);line-height:1.1;margin:12px 0}.tag{font-size:12px;letter-spacing:.14em;font-weight:700;color:#197b84}.intro{max-width:55ch;color:#4b6269}.card{background:white;border:1px solid #cbdadd;border-radius:16px;padding:22px;margin-top:22px}.controls{display:flex;gap:18px;flex-wrap:wrap}label{font-size:14px;font-weight:600}select{display:block;font:inherit;margin:8px 0;padding:9px 14px;border:1px solid #aebfc2;border-radius:8px;background:white;color:#172b31}.view{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:18px}canvas{width:192px;height:192px;image-rendering:pixelated;background:black;border-radius:8px;width:min(192px,100%)}.pred{display:grid;gap:10px;flex:1;min-width:165px}.score{border:1px solid #d2dedf;border-radius:8px;padding:10px 15px}.score strong{display:block;font-size:28px}.correct{color:#197b84}.wrong{color:#a94f29}small{display:block;color:#4b6269;line-height:1.5;margin-top:18px}
+</style>
+<main>
+<div class="tag">MODEL ROBUSTNESS / EXPERIMENT 01</div>
+<h1>Can a tilted digit fool a classifier?</h1>
+<p class="intro">Explore held-out handwritten digits at different angles. Compare the plain logistic regression baseline with a model trained on extra tilted examples.</p>
+<section class="card">
+<div class="controls">
+<label>Test sample<select id="sample"></select></label>
+<label>Rotation<select id="angle"></select></label>
+</div>
+<div class="view"><canvas id="digit" width="8" height="8" role="img" aria-label="Rotated handwritten digit"></canvas>
+<div class="pred">
+<div class="score">Actual label<strong id="truth"></strong></div>
+<div class="score">Baseline<strong id="base"></strong></div>
+<div class="score">Augmented<strong id="aug"></strong></div>
+</div></div>
+<small>These are actual precomputed predictions from experiment.py on selected test samples, not a live drawing tool. No data leaves your browser. Pixels are rendered at 8×8 to show the source detail.</small>
+</section>
+</main>
+<script>
+const samples = __EXPERIMENT_DATA__;
+const $ = id => document.getElementById(id);
+for (let i=0;i<samples.length;i++) $("sample").add(new Option("Digit "+samples[i].label+" / test #"+samples[i].index,i));
+for (const c of samples[0].cases) $("angle").add(new Option(c.angle+"°",c.angle));
+$("angle").value="-15";
+function render(){
+ const sample=samples[Number($("sample").value)];
+ const item=sample.cases.find(c=>c.angle===Number($("angle").value));
+ const ctx=$("digit").getContext("2d");
+ item.pixels.forEach((v,i)=>{ctx.fillStyle="rgb("+v+","+v+","+v+")";ctx.fillRect(i%8,Math.floor(i/8),1,1)});
+ $("truth").textContent=sample.label;
+ for(const [id,value] of [["base",item.baseline],["aug",item.augmented]]){
+  $(id).textContent=value+(value===sample.label?" ✓":" ✗");
+  $(id).className=value===sample.label?"correct":"wrong";
+ }
+}
+$("sample").addEventListener("change",render);$("angle").addEventListener("change",render);render();
+</script>
+</html>
